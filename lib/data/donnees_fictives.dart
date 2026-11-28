@@ -7,8 +7,8 @@ final List<Product> fakeProducts = [
     category: 'Dairy',
     brand: 'Delice',
     quantity: 1,
-    unit: 'litre',
-    storageLocation: 'Refrigerator',
+    unit: 'L',
+    storageLocation: 'Fridge',
     expirationDate: DateTime.now().add(const Duration(days: 2)),
   ),
   Product(
@@ -17,8 +17,8 @@ final List<Product> fakeProducts = [
     category: 'Dairy',
     brand: 'Vitalait',
     quantity: 4,
-    unit: 'pieces',
-    storageLocation: 'Refrigerator',
+    unit: 'pcs',
+    storageLocation: 'Fridge',
     expirationDate: DateTime.now().add(const Duration(days: 1)),
   ),
   Product(
@@ -27,8 +27,8 @@ final List<Product> fakeProducts = [
     category: 'Dairy',
     brand: 'Ferme du Cap',
     quantity: 12,
-    unit: 'pieces',
-    storageLocation: 'Refrigerator',
+    unit: 'pcs',
+    storageLocation: 'Fridge',
     expirationDate: DateTime.now().add(const Duration(days: 10)),
   ),
   Product(
@@ -38,7 +38,7 @@ final List<Product> fakeProducts = [
     brand: 'Local',
     quantity: 1,
     unit: 'kg',
-    storageLocation: 'Kitchen',
+    storageLocation: 'Pantry',
     expirationDate: DateTime.now().add(const Duration(days: 4)),
   ),
   Product(
@@ -48,7 +48,7 @@ final List<Product> fakeProducts = [
     brand: 'Local',
     quantity: 1.5,
     unit: 'kg',
-    storageLocation: 'Kitchen',
+    storageLocation: 'Pantry',
     expirationDate: DateTime.now().add(const Duration(days: 8)),
   ),
   Product(

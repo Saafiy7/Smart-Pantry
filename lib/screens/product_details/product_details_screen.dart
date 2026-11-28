@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:smart_pantry/core/theme/app_colors.dart';
 import 'package:smart_pantry/models/product.dart';
 import 'package:smart_pantry/providers/inventory_provider.dart';
-import 'package:smart_pantry/screens/edit_product/edit_product_screen.dart';
+import 'package:smart_pantry/screens/add_product/add_product_screen.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final Product product;
@@ -196,7 +196,7 @@ class ProductDetailsScreen extends StatelessWidget {
                 final updated = await Navigator.push<Product>(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => EditProductScreen(product: live),
+                    builder: (context) => AddProductScreen(product: live),
                   ),
                 );
                 if (updated != null && context.mounted) {
