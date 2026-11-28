@@ -108,7 +108,7 @@ class HomeScreen extends StatelessWidget {
               SectionTitle(
                 title: 'Expiring Soon',
                 actionLabel: 'See all',
-                onAction: () {},
+                onAction: onSeeAllProducts,
               ),
               const SizedBox(height: 8),
               for (final product in expiringProducts)

@@ -14,10 +14,24 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  String _productsStatus = 'All';
+  int _productsVersion = 0;
 
   void _goToTab(int index) {
     setState(() {
+      if (index == 1 && _currentIndex != 1 && _productsStatus != 'All') {
+        _productsStatus = 'All';
+        _productsVersion++;
+      }
       _currentIndex = index;
+    });
+  }
+
+  void _seeAllExpiring() {
+    setState(() {
+      _productsStatus = 'Expiring soon';
+      _productsVersion++;
+      _currentIndex = 1;
     });
   }
 
@@ -25,10 +39,13 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(
-        onSeeAllProducts: () => _goToTab(1),
+        onSeeAllProducts: _seeAllExpiring,
         onOpenShoppingList: () => _goToTab(2),
       ),
-      const MyProductsScreen(),
+      MyProductsScreen(
+        key: ValueKey(_productsVersion),
+        initialStatus: _productsStatus,
+      ),
       const ShoppingListScreen(),
       const ProfileScreen(),
     ];

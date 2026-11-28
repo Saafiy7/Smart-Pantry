@@ -9,7 +9,9 @@ import 'package:smart_pantry/models/product.dart';
 import 'package:smart_pantry/services/storage_service.dart';
 
 class MyProductsScreen extends StatefulWidget {
-  const MyProductsScreen({super.key});
+  final String initialStatus;
+
+  const MyProductsScreen({super.key, this.initialStatus = 'All'});
 
   @override
   State<MyProductsScreen> createState() => _MyProductsScreenState();
@@ -36,7 +38,13 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   String _category = 'All';
-  String _status = 'All';
+  late String _status;
+
+  @override
+  void initState() {
+    super.initState();
+    _status = widget.initialStatus;
+  }
 
   @override
   void dispose() {
@@ -76,7 +84,7 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
       final matchesName =
           product.name.toLowerCase().contains(_query.toLowerCase());
       final matchesCategory = _category == 'All' || product.category == _category;
-      final matchesStatus = _status == 'All' || product.statusLabel == _status;
+      final matchesStatus = _status == 'All' || (_status == 'Expiring soon' ? product.isExpiringSoon : product.statusLabel == _status);
       return matchesName && matchesCategory && matchesStatus;
     }).toList();
 
