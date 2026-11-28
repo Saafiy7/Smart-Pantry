@@ -4,8 +4,11 @@ import 'core/theme/app_theme.dart';
 import 'providers/shopping_provider.dart';
 import 'screens/main_screen.dart';
 import 'package:smart_pantry/providers/inventory_provider.dart';
+import 'services/notification_service.dart';
 
 void main() {
+  NotificationService.instance.init();
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [
