@@ -8,7 +8,7 @@ import 'package:smart_pantry/widgets/product_card.dart';
 import 'package:smart_pantry/screens/add_product/add_product_screen.dart';
 import 'package:smart_pantry/widgets/section_title.dart';
 import 'package:smart_pantry/providers/shopping_provider.dart';
-import 'package:smart_pantry/services/preferences_service.dart';
+import 'package:smart_pantry/services/storage_service.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onSeeAllProducts;
@@ -68,7 +68,7 @@ class HomeScreen extends StatelessWidget {
                 style: textTheme.bodySmall,
               ),
               FutureBuilder<String?>(
-                future: PreferencesService.getLastViewed(),
+                future: StorageService().getLastViewed(),
                 builder: (context, snapshot) {
                   final name = snapshot.data;
                   if (name == null) return const SizedBox.shrink();
@@ -117,7 +117,7 @@ class HomeScreen extends StatelessWidget {
                   child: ProductCard(
                     product: product,
                     onTap: () {
-                      PreferencesService.saveLastViewed(product.name);
+                      StorageService().saveLastViewed(product.name);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
