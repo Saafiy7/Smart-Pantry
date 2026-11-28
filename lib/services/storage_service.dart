@@ -6,6 +6,7 @@ import '../models/shopping_item.dart';
 
 class StorageService {
   static const String _shoppingKey = 'shopping_items';
+  static const String _lastViewedKey = 'last_viewed_product';
 
   Future<void> saveShoppingItems(List<ShoppingItem> items) async {
     final prefs = await SharedPreferences.getInstance();
@@ -26,5 +27,15 @@ class StorageService {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<void> saveLastViewed(String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lastViewedKey, name);
+  }
+
+  Future<String?> getLastViewed() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_lastViewedKey);
   }
 }
