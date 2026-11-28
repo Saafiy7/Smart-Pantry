@@ -128,11 +128,15 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              Text('Category', style: textTheme.bodySmall),
+              const SizedBox(height: 4),
               _chipRow(_categories, _category, (value) {
                 setState(() {
                   _category = value;
                 });
               }),
+              const SizedBox(height: 8),
+              Text('Expiration', style: textTheme.bodySmall),
               const SizedBox(height: 4),
               _chipRow(_statuses, _status, (value) {
                 setState(() {
@@ -149,6 +153,7 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                         ),
                       )
                     : ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 80),
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final product = filtered[index];
