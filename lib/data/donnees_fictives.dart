@@ -34,7 +34,7 @@ final List<Product> fakeProducts = [
   Product(
     id: '4',
     name: 'Tomatoes',
-    category: 'Vegetables',
+    category: 'Fruits & Vegetables',
     brand: 'Local',
     quantity: 1,
     unit: 'kg',
@@ -44,7 +44,7 @@ final List<Product> fakeProducts = [
   Product(
     id: '5',
     name: 'Apples',
-    category: 'Fruits',
+    category: 'Fruits & Vegetables',
     brand: 'Local',
     quantity: 1.5,
     unit: 'kg',
@@ -54,7 +54,7 @@ final List<Product> fakeProducts = [
   Product(
     id: '6',
     name: 'Rice',
-    category: 'Other',
+    category: 'Pantry',
     brand: 'Taieb',
     quantity: 2,
     unit: 'kg',

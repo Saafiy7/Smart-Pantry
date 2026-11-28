@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_pantry/core/theme/app_colors.dart';
 import 'package:smart_pantry/providers/inventory_provider.dart';
 import 'package:smart_pantry/widgets/product_card.dart';
 import 'package:smart_pantry/screens/product_details/product_details_screen.dart';
@@ -15,10 +16,69 @@ class MyProductsScreen extends StatefulWidget {
 }
 
 class _MyProductsScreenState extends State<MyProductsScreen> {
+  static const List<String> _categories = [
+    'All',
+    'Dairy',
+    'Fruits & Vegetables',
+    'Meat & Fish',
+    'Drinks',
+    'Pantry',
+    'Other',
+  ];
+  static const List<String> _statuses = [
+    'All',
+    'Expired',
+    'Expiring soon',
+    'Use soon',
+    'Fresh',
+  ];
+
+  final _searchController = TextEditingController();
+  String _query = '';
+  String _category = 'All';
+  String _status = 'All';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Widget _chipRow(
+    List<String> options,
+    String selected,
+    void Function(String) onSelected,
+  ) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: options.map((option) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(option),
+              selected: selected == option,
+              selectedColor: AppColors.lightGreen,
+              onSelected: (_) => onSelected(option),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final products = context.watch<InventoryProvider>().products;
+
+    final filtered = products.where((product) {
+      final matchesName =
+          product.name.toLowerCase().contains(_query.toLowerCase());
+      final matchesCategory = _category == 'All' || product.category == _category;
+      final matchesStatus = _status == 'All' || product.statusLabel == _status;
+      return matchesName && matchesCategory && matchesStatus;
+    }).toList();
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -44,29 +104,72 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
               const SizedBox(height: 4),
               Text('Manage your food inventory', style: textTheme.bodySmall),
               const SizedBox(height: 16),
+              TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() {
+                    _query = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search products...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _query = '';
+                            });
+                          },
+                        ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _chipRow(_categories, _category, (value) {
+                setState(() {
+                  _category = value;
+                });
+              }),
+              const SizedBox(height: 4),
+              _chipRow(_statuses, _status, (value) {
+                setState(() {
+                  _status = value;
+                });
+              }),
+              const SizedBox(height: 12),
               Expanded(
-                child: ListView.builder(
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: ProductCard(
-                        product: product,
-                        onTap: () {
-                          PreferencesService.saveLastViewed(product.name);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  ProductDetailsScreen(product: product),
+                child: filtered.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No products match your search.',
+                          style: textTheme.bodySmall,
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final product = filtered[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: ProductCard(
+                              product: product,
+                              onTap: () {
+                                PreferencesService.saveLastViewed(product.name);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        ProductDetailsScreen(product: product),
+                                  ),
+                                );
+                              },
                             ),
                           );
                         },
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ),
