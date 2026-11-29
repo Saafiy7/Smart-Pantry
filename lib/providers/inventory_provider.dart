@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_pantry/data/donnees_fictives.dart';
 import 'package:smart_pantry/models/product.dart';
+import 'package:smart_pantry/services/notification_service.dart';
 
 class InventoryProvider extends ChangeNotifier {
   static const String _cle = 'inventaire';
@@ -23,6 +24,7 @@ class InventoryProvider extends ChangeNotifier {
         _products.add(Product.fromJson(jsonDecode(t)));
       }
     }
+    await NotificationService.instance.syncReminders(_products);
     notifyListeners();
   }
 
@@ -38,6 +40,7 @@ class InventoryProvider extends ChangeNotifier {
     _products.add(product);
     notifyListeners();
     _sauvegarder();
+    NotificationService.instance.scheduleExpiryReminder(product);
   }
 
   void updateProduct(Product updated) {
@@ -46,11 +49,13 @@ class InventoryProvider extends ChangeNotifier {
     _products[index] = updated;
     notifyListeners();
     _sauvegarder();
+    NotificationService.instance.scheduleExpiryReminder(updated);
   }
 
   void deleteProduct(String id) {
     _products.removeWhere((p) => p.id == id);
     notifyListeners();
     _sauvegarder();
+    NotificationService.instance.cancelReminder(id);
   }
 }
