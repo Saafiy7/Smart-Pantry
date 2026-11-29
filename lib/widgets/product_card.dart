@@ -10,8 +10,39 @@ class ProductCard extends StatelessWidget {
 
   Color get _statusColor {
     if (product.isExpired) return AppColors.dangerRed;
-    if (product.isUseSoon) return AppColors.warningOrange;
+    if (product.isExpiringSoon || product.isUseSoon) {
+      return AppColors.warningOrange;
+    }
     return AppColors.primaryGreen;
+  }
+
+  Widget _buildImage() {
+    final fallback = Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: AppColors.lightGreen,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Icon(
+        Icons.shopping_basket_outlined,
+        color: AppColors.primaryGreen,
+      ),
+    );
+
+    final url = product.imageUrl;
+    if (url == null || url.isEmpty) return fallback;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Image.network(
+        url,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      ),
+    );
   }
 
   @override
@@ -29,18 +60,7 @@ class ProductCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.shopping_basket_outlined,
-                  color: AppColors.primaryGreen,
-                ),
-              ),
+              _buildImage(),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
