@@ -38,4 +38,15 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_lastViewedKey);
   }
+  static const String _notificationsKey = 'notifications_enabled';
+
+  Future<void> saveNotificationsEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsKey, value);
+  }
+
+  Future<bool> loadNotificationsEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_notificationsKey) ?? false;
+  }
 }

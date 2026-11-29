@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/product.dart';
+import 'storage_service.dart';
 
 class NotificationService {
   NotificationService._();
@@ -11,6 +12,10 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  final StorageService _storage = StorageService();
+  bool _enabled = false;
+
+  bool get isEnabled => _enabled;
 
   static const String _channelId = 'expiry_alerts';
   static const String _channelName = 'Expiration alerts';
@@ -35,6 +40,14 @@ class NotificationService {
     const settings = InitializationSettings(android: androidSettings);
 
     await _plugin.initialize(settings: settings);
+
+    final saved = await _storage.loadNotificationsEnabled();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final allowed = await android?.areNotificationsEnabled() ?? false;
+    _enabled = saved && allowed;
   }
 
   Future<bool> requestPermission() async {
@@ -66,6 +79,7 @@ class NotificationService {
     final id = _notificationId(product.id);
 
     await _plugin.cancel(id: id);
+    if (!_enabled) return;
 
     final expiry = product.expirationDate;
     final dayBefore = DateTime(
@@ -106,9 +120,31 @@ class NotificationService {
 
   Future<void> syncReminders(List<Product> products) async {
     await _plugin.cancelAllPendingNotifications();
+    if (!_enabled) return;
+
     for (final product in products) {
       await scheduleExpiryReminder(product);
     }
+  }
+
+  Future<bool> setAlertsEnabled(bool value, List<Product> products) async {
+    if (value) {
+      final granted = await requestPermission();
+      if (!granted) {
+        _enabled = false;
+        await _storage.saveNotificationsEnabled(false);
+        return false;
+      }
+      _enabled = true;
+      await _storage.saveNotificationsEnabled(true);
+      await syncReminders(products);
+      return true;
+    }
+
+    _enabled = false;
+    await _storage.saveNotificationsEnabled(false);
+    await _plugin.cancelAllPendingNotifications();
+    return true;
   }
 
   Future<void> cancelAllReminders() async {

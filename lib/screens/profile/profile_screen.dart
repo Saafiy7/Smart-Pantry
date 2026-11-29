@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/inventory_provider.dart';
+import '../../services/notification_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,7 +18,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Temporary values (saved with SharedPreferences later)
   final String _userName = 'Smart Pantry User';
   final String _userEmail = 'user@example.com';
-  bool _notificationsEnabled = true;
+  bool _notificationsEnabled = NotificationService.instance.isEnabled;
 
   void _showAboutDialog() {
     showDialog(
@@ -101,10 +105,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
               clipBehavior: Clip.antiAlias,
               child: SwitchListTile(
                 value: _notificationsEnabled,
-                onChanged: (value) {
+                onChanged: (value) async {
+                  final products = context.read<InventoryProvider>().products;
+                  final success = await NotificationService.instance
+                      .setAlertsEnabled(value, products);
+
+                  if (!context.mounted) return;
+
                   setState(() {
-                    _notificationsEnabled = value;
+                    _notificationsEnabled =
+                        NotificationService.instance.isEnabled;
                   });
+
+                  if (value && !success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Notifications are blocked. Allow them for Smart Pantry in your phone settings.',
+                        ),
+                      ),
+                    );
+                  }
                 },
                 secondary: const Icon(Icons.notifications_outlined),
                 title: const Text('Expiration alerts'),
@@ -114,6 +135,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
+            if (_notificationsEnabled) ...[
+              const SizedBox(height: 8),
+              CustomButton(
+                label: 'Send a test alert',
+                icon: Icons.notifications_active_outlined,
+                isSecondary: true,
+                onPressed: () {
+                  NotificationService.instance.showNow(
+                    title: 'Smart Pantry',
+                    body: 'Yogurt expires tomorrow.',
+                  );
+                },
+              ),
+            ],
             const SizedBox(height: 24),
             Text('About', style: textTheme.titleMedium),
             const SizedBox(height: 8),
