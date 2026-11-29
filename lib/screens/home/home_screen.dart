@@ -51,8 +51,9 @@ class HomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final shoppingCount = context.watch<ShoppingProvider>().toBuyCount;
     final products = context.watch<InventoryProvider>().products;
-    final expiringProducts =
-        products.where((product) => product.isExpiringSoon).toList();
+    final expiringProducts = products
+        .where((product) => product.isExpiringSoon)
+        .toList();
 
     return Scaffold(
       body: SafeArea(
@@ -74,7 +75,10 @@ class HomeScreen extends StatelessWidget {
                   if (name == null) return const SizedBox.shrink();
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text('Last viewed: $name', style: textTheme.bodySmall),
+                    child: Text(
+                      'Last viewed: $name',
+                      style: textTheme.bodySmall,
+                    ),
                   );
                 },
               ),
@@ -111,23 +115,31 @@ class HomeScreen extends StatelessWidget {
                 onAction: onSeeAllProducts,
               ),
               const SizedBox(height: 8),
-              for (final product in expiringProducts)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ProductCard(
-                    product: product,
-                    onTap: () {
-                      StorageService().saveLastViewed(product.name);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              ProductDetailsScreen(product: product),
-                        ),
-                      );
-                    },
+              if (expiringProducts.isEmpty)
+                Text(
+                  products.isEmpty
+                      ? 'Add products to start tracking expiration dates.'
+                      : 'No products expiring soon.',
+                  style: textTheme.bodySmall,
+                )
+              else
+                for (final product in expiringProducts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ProductCard(
+                      product: product,
+                      onTap: () {
+                        StorageService().saveLastViewed(product.name);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ProductDetailsScreen(product: product),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -136,10 +148,14 @@ class HomeScreen extends StatelessWidget {
                       onPressed: () async {
                         final newProduct = await Navigator.push<Product>(
                           context,
-                          MaterialPageRoute(builder: (context) => const AddProductScreen()),
+                          MaterialPageRoute(
+                            builder: (context) => const AddProductScreen(),
+                          ),
                         );
                         if (newProduct != null && context.mounted) {
-                          context.read<InventoryProvider>().addProduct(newProduct);
+                          context.read<InventoryProvider>().addProduct(
+                            newProduct,
+                          );
                         }
                       },
                       icon: const Icon(Icons.add),

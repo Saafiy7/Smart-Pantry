@@ -81,10 +81,16 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
     final products = context.watch<InventoryProvider>().products;
 
     final filtered = products.where((product) {
-      final matchesName =
-          product.name.toLowerCase().contains(_query.toLowerCase());
-      final matchesCategory = _category == 'All' || product.category == _category;
-      final matchesStatus = _status == 'All' || (_status == 'Expiring soon' ? product.isExpiringSoon : product.statusLabel == _status);
+      final matchesName = product.name.toLowerCase().contains(
+        _query.toLowerCase(),
+      );
+      final matchesCategory =
+          _category == 'All' || product.category == _category;
+      final matchesStatus =
+          _status == 'All' ||
+          (_status == 'Expiring soon'
+              ? product.isExpiringSoon
+              : product.statusLabel == _status);
       return matchesName && matchesCategory && matchesStatus;
     }).toList();
 
@@ -156,7 +162,9 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                 child: filtered.isEmpty
                     ? Center(
                         child: Text(
-                          'No products match your search.',
+                          products.isEmpty
+                              ? 'No products yet. Add one to start tracking your inventory.'
+                              : 'No products match your search or filters.',
                           style: textTheme.bodySmall,
                         ),
                       )
