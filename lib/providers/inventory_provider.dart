@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_pantry/data/donnees_fictives.dart';
 import 'package:smart_pantry/models/product.dart';
 import 'package:smart_pantry/services/notification_service.dart';
 
@@ -17,7 +16,6 @@ class InventoryProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final textes = prefs.getStringList(_cle);
     if (textes == null) {
-      _products.addAll(fakeProducts);
       await _sauvegarder();
     } else {
       for (final t in textes) {
