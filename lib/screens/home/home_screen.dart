@@ -25,6 +25,7 @@ class HomeScreen extends StatelessWidget {
     required String value,
     required String label,
     required Color color,
+    required Color iconColor,
   }) {
     final textTheme = Theme.of(context).textTheme;
     return Expanded(
@@ -35,7 +36,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: AppColors.primaryGreen),
+              Icon(icon, color: iconColor),
               const SizedBox(height: 8),
               Text(value, style: textTheme.headlineSmall),
               Text(label, style: textTheme.bodySmall),
@@ -91,6 +92,7 @@ class HomeScreen extends StatelessWidget {
                     value: '${products.length}',
                     label: 'Total Products',
                     color: AppColors.white,
+                    iconColor: AppColors.primaryGreen,
                   ),
                   _statCard(
                     context,
@@ -98,6 +100,7 @@ class HomeScreen extends StatelessWidget {
                     value: '${expiringProducts.length}',
                     label: 'Expiring Soon',
                     color: AppColors.warningOrange.withValues(alpha: 0.15),
+                    iconColor: AppColors.warningOrange,
                   ),
                   _statCard(
                     context,
@@ -105,6 +108,7 @@ class HomeScreen extends StatelessWidget {
                     value: '$shoppingCount',
                     label: 'Shopping Items',
                     color: AppColors.white,
+                    iconColor: AppColors.primaryGreen,
                   ),
                 ],
               ),
