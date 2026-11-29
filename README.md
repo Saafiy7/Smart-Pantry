@@ -1,6 +1,6 @@
-# smart_pantry
+# Smart Pantry
 
-A new Flutter project.
+Smart Pantry est une application mobile Flutter qui aide les particuliers à gérer leur stock alimentaire, à suivre les dates de péremption et à organiser leur liste de courses pour réduire le gaspillage alimentaire.
 
 ## Jalon J1 : Squelette
 
@@ -82,4 +82,35 @@ Un exemple simple de `shared_preferences` : le nom du dernier produit consulté 
 
 - Journale Ahmed : https://share.gemini.google/1PWvC42hIDQx
 - Journale Youssef : https://chatgpt.com/share/6b087bc8-9ce4-83ea-8ea7-3de4eae55ce2
+
+## Jalon J3 : Version finale
+
+La version finale couvre **EF7** (persistance après redémarrage) et **EF8** (recherche et filtres), avec en plus des rappels de péremption par notifications locales (bonus).
+
+### Exigences couvertes
+
+| Exigence | Ce qui est fait | Où dans le code |
+|---|---|---|
+| **EF7** Persistance locale | L'inventaire et la liste de courses sont sauvegardés avec `shared_preferences` après chaque ajout, modification ou suppression, et rechargés au démarrage. Les modèles `Product` et `ShoppingItem` se convertissent en JSON (`toJson` / `fromJson`, date en texte ISO). | `lib/providers/`, `lib/models/`, `lib/services/` |
+| **EF8** Recherche et filtre | My Products : recherche par nom, filtre par catégorie et filtre par statut de péremption (`where()` et `setState`). Shopping List : filtre All / To buy / Bought. | `my_products_screen.dart`, `shopping_list_screen.dart` |
+
+### Tests effectués
+
+- Redémarrage complet de l'application : produits ajoutés, modifiés et supprimés, et liste de courses retrouvés.
+- Recherche et filtres combinés : la liste se réduit selon la saisie et les filtres ; message affiché quand rien ne correspond.
+- « See all » : My Products s'ouvre avec le filtre Expiring soon.
+- Statuts identiques sur Home, la liste et le détail, y compris produit périmé et produit qui expire demain.
+- APK installé et testé sur un téléphone Android.
+
+### Répartition du travail (J3)
+
+| Membre | Travail réalisé |
+|---|---|
+| Ahmed Wardi | `toJson` / `fromJson` de `Product`, persistance de `InventoryProvider`, `Product.daysLeft` et statuts partagés, recherche et filtres de My Products, modification d'un produit avec le formulaire, bouton See all, nettoyage des plateformes inutilisées |
+| Youssef Saafi | `toJson` / `fromJson` de `ShoppingItem`, persistance de la liste de courses, mode édition du formulaire, filtre All / To buy / Bought, `StorageService`, notifications locales, images des produits, nettoyage final |
+
+### Journal IA
+
+- Journal Ahmed : https://share.gemini.google/siEbevB6fXhv
+- Journal Youssef : https://chatgpt.com/share/6b0c23c0-ee8c-83e9-9851-22ca2fe4cb85
 
