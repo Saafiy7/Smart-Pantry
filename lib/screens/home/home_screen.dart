@@ -63,7 +63,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Hello, Youssef!', style: textTheme.headlineSmall),
+              Text('Hello, User!', style: textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
                 "Let's manage your pantry today.",

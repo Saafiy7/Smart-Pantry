@@ -6,9 +6,9 @@ import 'screens/main_screen.dart';
 import 'package:smart_pantry/providers/inventory_provider.dart';
 import 'services/notification_service.dart';
 
-void main() {
-  NotificationService.instance.init();
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.init();
   runApp(
     MultiProvider(
       providers: [
