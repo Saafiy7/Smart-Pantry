@@ -40,6 +40,35 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildImage(Product product) {
+    final fallback = Container(
+      width: 120,
+      height: 120,
+      decoration: const BoxDecoration(
+        color: AppColors.lightGreen,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.shopping_basket_outlined,
+        size: 48,
+        color: AppColors.primaryGreen,
+      ),
+    );
+
+    final url = product.imageUrl;
+    if (url == null || url.isEmpty) return fallback;
+
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: 120,
+        height: 120,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      ),
+    );
+  }
+
   Future<void> _confirmDelete(BuildContext context, Product live) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -82,19 +111,7 @@ class ProductDetailsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: const BoxDecoration(
-                color: AppColors.lightGreen,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.shopping_basket_outlined,
-                size: 48,
-                color: AppColors.primaryGreen,
-              ),
-            ),
+            _buildImage(live),
             const SizedBox(height: 16),
             Card(
               child: Padding(

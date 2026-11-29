@@ -37,4 +37,14 @@ void main() {
     expect(productWithDaysLeft(7).isUseSoon, isTrue);
     expect(productWithDaysLeft(8).isUseSoon, isFalse);
   });
+
+  test('image URL survives a JSON round trip', () {
+    final product = productWithDaysLeft(5).copyWith(
+      imageUrl: 'https://example.com/product.jpg',
+    );
+
+    final restored = Product.fromJson(product.toJson());
+
+    expect(restored.imageUrl, product.imageUrl);
+  });
 }
