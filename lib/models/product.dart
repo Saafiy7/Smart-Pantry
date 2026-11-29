@@ -43,7 +43,8 @@ class Product {
       imageUrl: imageUrl ?? this.imageUrl,
     );
   }
-    Map<String, dynamic> toJson() {
+
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
@@ -70,7 +71,7 @@ class Product {
       imageUrl: json['imageUrl'] as String?,
     );
   }
-    int get daysLeft {
+  int get daysLeft {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final expiration = DateTime(
@@ -83,9 +84,9 @@ class Product {
 
   bool get isExpired => daysLeft < 0;
 
-  bool get isExpiringSoon => daysLeft <= 3;
+  bool get isExpiringSoon => daysLeft >= 0 && daysLeft <= 3;
 
-  bool get isUseSoon => daysLeft <= 7;
+  bool get isUseSoon => daysLeft > 3 && daysLeft <= 7;
 
   String get statusLabel {
     if (isExpired) return 'Expired';
