@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
+
 import 'package:provider/provider.dart';
 
+import '../../models/product.dart';
 import '../../providers/inventory_provider.dart';
 import '../../services/notification_service.dart';
 
@@ -19,6 +21,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final String _userName = 'Smart Pantry User';
   final String _userEmail = 'user@example.com';
   bool _notificationsEnabled = NotificationService.instance.isEnabled;
+
+  String _alertText(Product product) {
+    final days = product.daysLeft;
+    if (days < 0) return '${product.name} has expired.';
+    if (days == 0) return '${product.name} expires today.';
+    if (days == 1) return '${product.name} expires tomorrow.';
+    return '${product.name} expires in $days days.';
+  }
 
   void _showAboutDialog() {
     showDialog(
@@ -142,9 +152,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.notifications_active_outlined,
                 isSecondary: true,
                 onPressed: () {
+                  final products =
+                      [...context.read<InventoryProvider>().products]..sort(
+                        (a, b) => a.expirationDate.compareTo(b.expirationDate),
+                      );
+
+                  if (products.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Add a product first to preview an alert.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+
                   NotificationService.instance.showNow(
                     title: 'Smart Pantry',
-                    body: 'Yogurt expires tomorrow.',
+                    body: _alertText(products.first),
                   );
                 },
               ),
