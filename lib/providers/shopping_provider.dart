@@ -25,14 +25,8 @@ class ShoppingProvider extends ChangeNotifier {
 
   int get toBuyCount => toBuyItems.length;
 
-  // Starting data, used only the first time the app runs
   List<ShoppingItem> _starterItems() {
-    return [
-      ShoppingItem(id: '1', name: 'Milk', quantity: 2),
-      ShoppingItem(id: '2', name: 'Eggs', quantity: 12),
-      ShoppingItem(id: '3', name: 'Tomatoes', isBought: true),
-      ShoppingItem.fromName('Olive oil'),
-    ];
+    return [];
   }
 
   Future<void> _load() async {
